@@ -2011,7 +2011,7 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
-    let camDist = 6.7;
+    let camDist = 7.45;
     camera.position.set(0, 2.0, camDist);
 
     // explicit Ghibli sky gradient background — canvas can never be black
@@ -2055,10 +2055,10 @@
 
     // ---- Materials ----
     const M = {
-      skin:   new THREE.MeshStandardMaterial({ color: 0xc98a5e, roughness: 0.62 }),
-      skinDk: new THREE.MeshStandardMaterial({ color: 0xb57a50, roughness: 0.66 }),
-      hair:   new THREE.MeshStandardMaterial({ color: 0x2c2019, roughness: 0.52 }),
-      hairHi: new THREE.MeshStandardMaterial({ color: 0x453227, roughness: 0.48 }),
+      skin:   new THREE.MeshStandardMaterial({ color: 0xb97a52, roughness: 0.58 }),
+      skinDk: new THREE.MeshStandardMaterial({ color: 0xa56842, roughness: 0.62 }),
+      hair:   new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.46 }),
+      hairHi: new THREE.MeshStandardMaterial({ color: 0x3d2b20, roughness: 0.42 }),
       jacket: new THREE.MeshStandardMaterial({ color: 0x1d1f26, roughness: 0.72 }),
       jacketW:new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.78 }),
       tee:    new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.85 }),
@@ -2069,7 +2069,9 @@
       eyeW:   new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 }),
       iris:   new THREE.MeshStandardMaterial({ color: 0x2a1a12, roughness: 0.15 }),
       dark:   new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.6 }),
-      lip:    new THREE.MeshStandardMaterial({ color: 0x9c5a4a, roughness: 0.55 }),
+      lip:    new THREE.MeshStandardMaterial({ color: 0x8f5042, roughness: 0.5 }),
+      facial: new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.82 }),
+      blush:  new THREE.MeshStandardMaterial({ color: 0xc47a5c, roughness: 0.9, transparent: true, opacity: 0.28 }),
       gold:   new THREE.MeshStandardMaterial({ color: 0xd8a83c, roughness: 0.28, metalness: 0.9 }),
       silver: new THREE.MeshStandardMaterial({ color: 0xc9ccd4, roughness: 0.3, metalness: 0.85 }),
       grass:  new THREE.MeshStandardMaterial({ color: 0x6fae5f, roughness: 1 }),
@@ -2122,7 +2124,7 @@
     [[0, 1.5, 0, 0.52, M.leaf], [-0.34, 1.28, 0.08, 0.38, M.leafLt], [0.34, 1.34, -0.06, 0.4, M.leaf], [0.05, 1.82, 0, 0.36, M.leafLt]]
       .forEach(([x, y, z, r, mat]) => mesh(sph(r, 24, 18), mat, tree, x, y, z, 'canopy'));
     const clouds = [];
-    [[-1.9, 3.6, -2.6, 1], [2.0, 4.0, -3.0, 1.25], [0.4, 4.5, -3.6, 0.85]].forEach(([x, y, z, s]) => {
+    [[-2.55, 4.15, -2.8, 0.95], [2.6, 4.45, -3.1, 1.15], [-1.35, 4.95, -3.8, 0.8]].forEach(([x, y, z, s]) => {
       const c = group(world, x, y, z, 'cloud');
       [[0, 0, 0, 0.34], [0.32, -0.05, 0, 0.26], [-0.32, -0.06, 0, 0.24], [0.12, 0.12, 0, 0.24]].forEach(([cx, cy, cz, r]) => {
         const puff = scaled(mesh(sph(r, 20, 14), M.cloud, c, cx, cy, cz), 1.25, 0.62, 0.8);
@@ -2209,7 +2211,7 @@
     function buildArm(side) {
       const s = side > 0 ? 'L' : 'R';
       const shoulder = group(chest, 0.4 * side, 0.38, 0, 'shoulder' + s);
-      scaled(mesh(sph(0.16), M.jacket, shoulder, 0.03 * side, 0.02, 0, 'deltoid' + s), 1, 1.05, 1);
+      scaled(mesh(sph(0.15), M.jacket, shoulder, 0.02 * side, 0.02, 0, 'deltoid' + s), 0.92, 1.02, 0.95);
       limb(shoulder, 0.115, 0.54, M.jacket, 'upperArm' + s);
       const elbow = group(shoulder, 0, -0.54, 0, 'elbow' + s);
       mesh(sph(0.1), M.jacket, elbow, 0, 0, 0, 'elbow-ball' + s);
@@ -2235,74 +2237,96 @@
     // ---- Neck & head ----
     const neck = group(chest, 0, 0.52, 0.01, 'neck');
     mesh(cyl(0.105, 0.13, 0.24), M.skinDk, neck, 0, 0.08, 0, 'neck-mesh');
-    const head = group(neck, 0, 0.2, 0, 'head');
-    const skull = scaled(mesh(sph(0.34, 36, 28), M.skin, head, 0, 0.24, 0, 'skull'), 0.92, 1.08, 0.96);
-    scaled(mesh(sph(0.24), M.skin, head, 0, 0.02, 0.06, 'jaw'), 0.95, 0.85, 0.9);
-    scaled(mesh(sph(0.13), M.skin, head, -0.17, 0.13, 0.2, 'cheekL'), 1, 0.8, 0.8);
-    scaled(mesh(sph(0.13), M.skin, head, 0.17, 0.13, 0.2, 'cheekR'), 1, 0.8, 0.8);
-    // ears + gold hoop (his signature earring, character right)
+    const head = group(neck, 0, 0.16, 0, 'head');
+    head.scale.set(0.86, 0.9, 0.88); // slimmer, less chibi than the first model
+    const skull = scaled(mesh(sph(0.34, 40, 30), M.skin, head, 0, 0.25, 0, 'skull'), 0.84, 1.1, 0.92);
+    // tapered jaw + defined chin (his slim face shape)
+    scaled(mesh(sph(0.23, 32, 24), M.skin, head, 0, 0.0, 0.045, 'jaw'), 0.76, 0.98, 0.82);
+    scaled(mesh(sph(0.105, 24, 18), M.skin, head, 0, -0.16, 0.1, 'chin'), 0.82, 0.72, 0.78);
+    // subtle cheekbones, barely-there blush (no rosy circles)
     [-1, 1].forEach(side => {
-      scaled(mesh(sph(0.085), M.skin, head, 0.315 * side, 0.22, 0, 'ear'), 0.45, 0.85, 0.7);
+      scaled(mesh(sph(0.105, 24, 18), M.skin, head, 0.155 * side, 0.12, 0.17, 'cheekbone'), 0.9, 0.72, 0.72);
+      const bl = scaled(mesh(sph(0.055, 20, 14), M.blush, head, 0.165 * side, 0.075, 0.225, 'blush'), 1.15, 0.62, 0.28);
+      bl.castShadow = false; bl.receiveShadow = false;
     });
-    const hoop = mesh(new THREE.TorusGeometry(0.045, 0.011, 10, 28), M.gold, head, -0.335, 0.13, 0, 'gold-hoop');
+    // ears close to head + gold hoop (his signature earring, character right)
+    [-1, 1].forEach(side => {
+      scaled(mesh(sph(0.075, 24, 18), M.skin, head, 0.272 * side, 0.22, -0.01, 'ear'), 0.36, 0.78, 0.58);
+    });
+    const hoop = mesh(new THREE.TorusGeometry(0.04, 0.01, 10, 28), M.gold, head, -0.29, 0.125, -0.01, 'gold-hoop');
     hoop.rotation.y = Math.PI / 2;
-    // nose
-    scaled(mesh(sph(0.055), M.skinDk, head, 0, 0.16, 0.325, 'nose'), 0.8, 1.15, 0.9);
-    // anime eyes: white, iris, highlight, upper lash line
+    // nose: slim bridge + tip + base
+    const bridge = mesh(cap(0.026, 0.11), M.skin, head, 0, 0.22, 0.285, 'nose-bridge');
+    bridge.rotation.x = 0.22; bridge.scale.set(0.72, 1, 0.62);
+    scaled(mesh(sph(0.042, 24, 18), M.skinDk, head, 0, 0.145, 0.305, 'nose-tip'), 0.92, 0.82, 0.85);
+    scaled(mesh(sph(0.045, 24, 18), M.skin, head, 0, 0.115, 0.275, 'nose-base'), 1.25, 0.55, 0.7);
+    // almond eyes: smaller, wider than tall, dark-brown iris
     const eyes = [];
     [-1, 1].forEach(side => {
-      const eye = group(head, 0.125 * side, 0.27, 0.295, 'eye');
-      scaled(mesh(sph(0.062, 24, 18), M.eyeW, eye, 0, 0, 0), 0.95, 1.3, 0.45);
-      scaled(mesh(sph(0.04, 24, 18), M.iris, eye, 0, -0.005, 0.028), 0.95, 1.25, 0.45);
-      mesh(sph(0.013, 12, 10), M.eyeW, eye, 0.014 * side, 0.022, 0.052, 'highlight').castShadow = false;
-      const lash = mesh(new THREE.TorusGeometry(0.062, 0.011, 8, 24, Math.PI), M.dark, eye, 0, 0.028, 0.032, 'lash');
-      lash.scale.set(1, 1.25, 1);
+      const eye = group(head, 0.112 * side, 0.285, 0.272, 'eye');
+      eye.rotation.y = 0.1 * side;
+      scaled(mesh(sph(0.052, 28, 20), M.eyeW, eye, 0, 0, 0), 1.28, 0.62, 0.38);
+      scaled(mesh(sph(0.031, 28, 20), M.iris, eye, 0, -0.002, 0.024), 0.92, 1.08, 0.42);
+      scaled(mesh(sph(0.016, 20, 14), M.dark, eye, 0, -0.002, 0.038), 0.9, 1.05, 0.35);
+      mesh(sph(0.0085, 12, 10), M.eyeW, eye, 0.011 * side, 0.013, 0.05, 'highlight').castShadow = false;
+      const lash = mesh(new THREE.TorusGeometry(0.055, 0.0085, 8, 28, Math.PI), M.dark, eye, 0, 0.012, 0.026, 'lash');
+      lash.scale.set(1.28, 0.62, 1);
+      lash.rotation.z = -0.06 * side;
       eyes.push(eye);
-      // thick brow, slight angle like his photos
-      const brow = mesh(cap(0.026, 0.11), M.dark, head, 0.13 * side, 0.405, 0.3, 'brow');
-      brow.rotation.z = Math.PI / 2 - 0.14 * side;
-      brow.rotation.y = 0.18 * side;
-      scaled(brow, 1, 1, 0.55);
+      // thick, straighter brows like his photos
+      const brow = mesh(cap(0.023, 0.105), M.dark, head, 0.12 * side, 0.382, 0.272, 'brow');
+      brow.rotation.z = Math.PI / 2 - 0.1 * side;
+      brow.rotation.y = 0.16 * side;
+      scaled(brow, 1, 1, 0.5);
     });
-    // mouth (gentle smile) + light mustache + goatee
-    const mouth = mesh(new THREE.TorusGeometry(0.068, 0.013, 10, 28, Math.PI * 0.85), M.lip, head, 0, 0.045, 0.3, 'mouth');
-    mouth.rotation.z = Math.PI + Math.PI * 0.075;
-    mouth.rotation.x = -0.15;
+    // natural lips with a slight smile (not a small round O)
+    const smile = mesh(new THREE.TorusGeometry(0.072, 0.009, 10, 32, Math.PI * 0.78), M.lip, head, 0, 0.045, 0.258, 'mouth');
+    smile.rotation.z = Math.PI + Math.PI * 0.11;
+    smile.rotation.x = -0.12;
+    smile.scale.set(1, 0.72, 1);
+    scaled(mesh(sph(0.052, 24, 16), M.lip, head, 0, 0.018, 0.252, 'lower-lip'), 1.25, 0.42, 0.42);
+    scaled(mesh(sph(0.046, 24, 16), M.lip, head, 0, 0.052, 0.255, 'upper-lip'), 1.2, 0.36, 0.4);
+    // light mustache + small chin goatee, softer than before
     [-1, 1].forEach(side => {
-      const mo = mesh(cap(0.02, 0.07), M.dark, head, 0.055 * side, 0.085, 0.305, 'mustache');
-      mo.rotation.z = Math.PI / 2 + 0.35 * side;
-      scaled(mo, 1, 1, 0.5);
+      const mo = mesh(cap(0.014, 0.058), M.facial, head, 0.048 * side, 0.078, 0.262, 'mustache');
+      mo.rotation.z = Math.PI / 2 + 0.3 * side;
+      scaled(mo, 1, 1, 0.45);
     });
-    scaled(mesh(sph(0.075), M.dark, head, 0, -0.075, 0.21, 'goatee'), 0.85, 1.05, 0.55);
-    scaled(mesh(sph(0.05), M.dark, head, 0, -0.005, 0.275, 'soul-patch'), 0.8, 0.9, 0.4);
+    scaled(mesh(sph(0.058, 24, 18), M.facial, head, 0, -0.145, 0.165, 'goatee'), 0.78, 0.95, 0.5);
+    scaled(mesh(sph(0.034, 20, 14), M.facial, head, 0, -0.018, 0.242, 'soul-patch'), 0.75, 0.85, 0.35);
 
-    // ---- Hair: wavy middle-part, fringe over forehead, side/back volume ----
+    // ---- Hair: soft layered wavy locks, middle parting, no helmet cap ----
     const hair = group(head, 0, 0.3, -0.015, 'hair');
-    const capTop = mesh(new THREE.SphereGeometry(0.365, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), M.hair, hair, 0, 0.045, -0.02, 'hair-cap');
-    capTop.scale.set(0.96, 1.02, 1.0);
-    capTop.rotation.x = -0.32;
-    scaled(mesh(sph(0.33), M.hair, hair, 0, -0.02, -0.13, 'hair-back'), 0.98, 1.05, 0.85);
-    // sweeping fringe locks from centre parting (his signature look)
+    const capTop = mesh(new THREE.SphereGeometry(0.352, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.58), M.hair, hair, 0, 0.055, -0.035, 'hair-cap');
+    capTop.scale.set(0.88, 1.0, 0.96);
+    capTop.rotation.x = -0.2;
+    scaled(mesh(sph(0.315, 36, 26), M.hair, hair, 0, -0.045, -0.145, 'hair-back'), 0.9, 1.1, 0.8);
+    // nape length at the back
+    [-0.14, 0, 0.14].forEach((x, i) => {
+      const nape = mesh(cap(0.062, 0.24), i === 1 ? M.hairHi : M.hair, hair, x, -0.3, -0.2, 'hair-nape');
+      nape.rotation.x = 0.28; nape.rotation.z = x * 0.7; nape.scale.set(1, 1, 0.62);
+    });
+    // sweeping fringe locks from a centre parting, falling over forehead sides
     const locks = [
       // x, y, z, len, rotZ, rotX, r
-      [-0.1, 0.16, 0.27, 0.3, 0.95, -0.25, 0.085], [0.1, 0.16, 0.27, 0.3, -0.95, -0.25, 0.085],
-      [-0.22, 0.1, 0.24, 0.34, 0.55, -0.2, 0.09], [0.22, 0.1, 0.24, 0.34, -0.55, -0.2, 0.09],
-      [-0.3, 0.0, 0.16, 0.38, 0.22, -0.1, 0.09], [0.3, 0.0, 0.16, 0.38, -0.22, -0.1, 0.09],
-      [-0.05, 0.24, 0.24, 0.26, 1.25, -0.35, 0.075], [0.06, 0.25, 0.23, 0.24, -1.35, -0.35, 0.075],
-      [-0.33, -0.14, 0.05, 0.36, 0.1, 0.05, 0.085], [0.33, -0.14, 0.05, 0.36, -0.1, 0.05, 0.085],
-      [-0.28, -0.2, -0.14, 0.4, 0.18, 0.25, 0.09], [0.28, -0.2, -0.14, 0.4, -0.18, 0.25, 0.09],
-      [0, 0.3, 0.05, 0.3, 1.5, -0.5, 0.09], [-0.16, 0.28, -0.05, 0.3, 1.1, -0.3, 0.085],
-      [0.17, 0.27, -0.06, 0.3, -1.15, -0.3, 0.085]
+      [-0.085, 0.2, 0.245, 0.27, 0.82, -0.28, 0.068], [0.085, 0.2, 0.245, 0.27, -0.82, -0.28, 0.068],
+      [-0.185, 0.14, 0.225, 0.31, 0.48, -0.22, 0.072], [0.185, 0.14, 0.225, 0.31, -0.48, -0.22, 0.072],
+      [-0.255, 0.04, 0.165, 0.35, 0.2, -0.12, 0.072], [0.255, 0.04, 0.165, 0.35, -0.2, -0.12, 0.072],
+      [-0.045, 0.285, 0.21, 0.23, 1.12, -0.38, 0.06], [0.05, 0.29, 0.205, 0.22, -1.2, -0.38, 0.06],
+      [-0.285, -0.12, 0.06, 0.34, 0.09, 0.02, 0.068], [0.285, -0.12, 0.06, 0.34, -0.09, 0.02, 0.068],
+      [-0.24, -0.18, -0.13, 0.37, 0.16, 0.24, 0.072], [0.24, -0.18, -0.13, 0.37, -0.16, 0.24, 0.072],
+      [-0.13, 0.32, 0.02, 0.27, 1.28, -0.42, 0.07], [0.14, 0.315, 0.015, 0.27, -1.32, -0.42, 0.07],
+      [-0.2, 0.24, -0.1, 0.28, 0.95, -0.2, 0.068], [0.2, 0.235, -0.105, 0.28, -0.98, -0.2, 0.068]
     ];
     locks.forEach(([x, y, z, len, rz, rx, r], i) => {
       const lock = mesh(cap(r, len), i % 3 === 0 ? M.hairHi : M.hair, hair, x, y, z, 'hair-lock');
       lock.rotation.z = rz; lock.rotation.x = rx;
-      lock.scale.set(1, 1, 0.72);
+      lock.scale.set(1, 1, 0.58);
     });
-    // stray flyaway strands on top
-    [[-0.08, 0.42, 0.02, 0.7], [0.1, 0.44, -0.04, -0.85], [0.0, 0.46, -0.1, 0.25]].forEach(([x, y, z, rz]) => {
-      const strand = mesh(cap(0.016, 0.14), M.hairHi, hair, x, y, z, 'flyaway');
-      strand.rotation.z = rz;
+    // soft top wave clumps (lying flat, no strands sticking up)
+    [[-0.1, 0.375, -0.02, 1.25], [0.1, 0.38, -0.03, -1.3], [0, 0.4, -0.12, 1.5]].forEach(([x, y, z, rz], i) => {
+      const clump = mesh(cap(0.062, 0.2), i === 1 ? M.hairHi : M.hair, hair, x, y, z, 'hair-wave');
+      clump.rotation.z = rz; clump.rotation.x = -0.35; clump.scale.set(1, 1, 0.6);
     });
 
     // ---- Pose & animation ----
@@ -2348,10 +2372,10 @@
       );
       hair.rotation.z = Math.sin(t * 1.7 + 0.6) * 0.015;
       // arms relaxed, slight bend, opposite sway
-      armL.shoulder.rotation.set(Math.sin(t * 0.9) * 0.06, 0, 0.13);
-      armR.shoulder.rotation.set(-Math.sin(t * 0.9) * 0.06, 0, -0.13);
-      armL.elbow.rotation.set(-0.22 + Math.sin(t * 1.1) * 0.04, 0, 0.05);
-      armR.elbow.rotation.set(-0.22 - Math.sin(t * 1.1) * 0.04, 0, -0.05);
+      armL.shoulder.rotation.set(Math.sin(t * 0.9) * 0.06, 0, 0.1);
+      armR.shoulder.rotation.set(-Math.sin(t * 0.9) * 0.06, 0, -0.1);
+      armL.elbow.rotation.set(-0.34 + Math.sin(t * 1.1) * 0.04, 0, 0.05);
+      armR.elbow.rotation.set(-0.34 - Math.sin(t * 1.1) * 0.04, 0, -0.05);
       armL.wrist.rotation.set(0, 0, 0.08);
       armR.wrist.rotation.set(0, 0, -0.08);
       // legs: relaxed stance, one foot slightly forward (like the render)
@@ -2540,8 +2564,8 @@
       }
       world.rotation.y = yaw;
       world.rotation.x = pitch * 0.35;
-      camera.position.set(0, 1.95 + pitch * 1.6, camDist);
-      camera.lookAt(0, 1.78, 0);
+      camera.position.set(0, 1.9 + pitch * 1.6, camDist);
+      camera.lookAt(0, 1.66, 0);
       clouds.forEach((c, i) => { if (!motionOff()) c.position.x += Math.sin(elapsed * 0.12 + i * 2.1) * 0.0006; });
       pose(elapsed, motionOff() ? 0 : dt);
       renderer.render(scene, camera);
