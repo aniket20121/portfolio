@@ -331,7 +331,14 @@
 
     /* 3D avatar */
     .hero-model { position: relative; width: min(100%, 420px); height: clamp(280px, 72vw, 390px); margin: 10px auto 0; overflow: hidden; border-radius: 30px; }
-    #avatar-roamer canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
+    #avatar-roamer canvas { width: 100%; height: 100%; display: block; position: relative; z-index: 1; opacity: 0; transition: opacity .6s ease; }
+    #avatar-roamer.is-ready canvas { opacity: 1; }
+    #avatar-roamer .avatar-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; z-index: 0; transition: opacity .6s ease; }
+    #avatar-roamer.is-ready .avatar-poster { opacity: 0; }
+    #avatar-roamer .avatar-loading { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 2; width: min(220px, 70%); padding: 10px 14px; border-radius: 999px; background: rgba(8,8,18,.55); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(12px); color: #fff; font: 500 .72rem/1.3 "Poppins", sans-serif; text-align: center; pointer-events: none; transition: opacity .4s ease; }
+    #avatar-roamer .avatar-loading .bar { height: 4px; margin-top: 7px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; }
+    #avatar-roamer .avatar-loading .bar i { display: block; height: 100%; width: 8%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--pink)); transition: width .25s ease; }
+    #avatar-roamer.is-ready .avatar-loading, #avatar-roamer.is-fallback .avatar-loading { opacity: 0; }
     #avatar-roamer .model-label { position: absolute; left: 18px; bottom: 16px; z-index: 4; color: var(--muted); font-size: .68rem; font-weight: 600; letter-spacing: .18em; pointer-events: none; }
     #avatar-roamer .model-label span { color: var(--pink); }
     #avatar-roamer .avatar-hit { position: absolute; inset: 0; z-index: 3; width: 100%; border: 0; border-radius: inherit; background: transparent; cursor: grab; touch-action: pan-y; }
@@ -412,10 +419,12 @@
       </div>
 
       <div id="avatar-roamer" class="hero-model tilt" aria-label="Aniket's 3D avatar">
+        <img class="avatar-poster" src="profile.jpg" alt="" aria-hidden="true" fetchpriority="high">
         <canvas id="avatar-canvas" aria-hidden="true"></canvas>
+        <div class="avatar-loading" role="status"><span>Loading my 3D avatar…</span><div class="bar"><i></i></div></div>
         <div class="model-label">MY 3D AVATAR <span>✦</span></div>
         <div class="avatar-say" role="status" aria-live="polite"></div>
-        <button class="avatar-hit" type="button" aria-label="Interact with 3D avatar"></button>
+        <button class="avatar-hit" type="button" aria-label="Drag to rotate Aniket's 3D avatar, or tap to interact"></button>
       </div>
 
       <div class="scene" id="scene" aria-hidden="true">
@@ -1655,27 +1664,71 @@
   <script type="module">
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   const host = document.getElementById('avatar-roamer');
   const canvas = document.getElementById('avatar-canvas');
   const hit = host?.querySelector('.avatar-hit');
   const bubble = host?.querySelector('.avatar-say');
+  const loading = host?.querySelector('.avatar-loading');
+  const loadingText = loading?.querySelector('span');
+  const loadingBar = loading?.querySelector('.bar i');
   if (host && canvas && hit && bubble) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let avatarReady = false;
+    function showFallback(message) {
+      if (avatarReady) return;
+      host.classList.add('is-fallback');
+      if (loadingText) loadingText.textContent = '';
+      bubble.textContent = message || 'Hi, I’m Aniket 👋';
+      bubble.classList.add('show');
+    }
+    // Poster photo is visible from the start, so visitors never see an empty box
+    // even if the CDN, WebGL or the 3.3 MB model is slow or fails.
+    setTimeout(() => { if (!avatarReady && loadingText) loadingText.textContent = 'Still loading my 3D avatar…'; }, 12000);
     const S = Math.sin, ab = Math.abs, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = x => x * x * (3 - 2 * x);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
-    camera.position.set(0, 1.5, 6.7);
-    camera.lookAt(0, 1.12, 0);
-    scene.add(new THREE.HemisphereLight(0xfff5ea, 0x29223d, 2.1));
-    const key = new THREE.DirectionalLight(0xffffff, 3.2); key.position.set(3, 6, 5); scene.add(key);
-    const pink = new THREE.DirectionalLight(0xff4f87, 2.1); pink.position.set(-4, 3, -3); scene.add(pink);
-    const cyan = new THREE.DirectionalLight(0x67e8f9, 1.3); cyan.position.set(4, 1, -2); scene.add(cyan);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
+    camera.position.set(0, 1.24, 5.2);
+    camera.lookAt(0, 1.08, 0);
+    // Soft studio-style lighting: warm key with shadows, cool fill, pink rim
+    // to match the page, plus an environment map so skin/hair/gold reflect
+    // light naturally instead of looking flat.
+    scene.add(new THREE.HemisphereLight(0xfff5ea, 0x29223d, 1.05));
+    const key = new THREE.DirectionalLight(0xfff1e0, 3.4);
+    key.position.set(2.6, 5.2, 4.2); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6;
+    key.shadow.camera.top = 3; key.shadow.camera.bottom = -0.4;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 14;
+    key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xbfdcff, 0.95); fill.position.set(-3.6, 1.8, 3.4); scene.add(fill);
+    const pink = new THREE.DirectionalLight(0xff4f87, 2.3); pink.position.set(-3.4, 3.2, -3.2); scene.add(pink);
+    const cyan = new THREE.DirectionalLight(0x67e8f9, 1.15); cyan.position.set(3.8, 1.2, -2.6); scene.add(cyan);
+    const faceGlow = new THREE.PointLight(0xffe3c4, 5.5, 9, 2); faceGlow.position.set(0, 1.9, 2.6); scene.add(faceGlow);
 
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      console.error('WebGL unavailable for 3D avatar', err);
+      showFallback('Hi, I’m Aniket 👋');
+    }
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+        pmrem.dispose();
+      } catch (err) { console.warn('Environment lighting unavailable', err); }
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); showFallback('Hi, I’m Aniket 👋'); });
+    }
 
     const avatar = new THREE.Group(); scene.add(avatar);
     const sc = document.createElement('canvas'); sc.width = sc.height = 64;
@@ -1683,7 +1736,9 @@
     gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     sx.fillStyle = gr; sx.fillRect(0, 0, 64, 64);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.004; shadow.scale.set(0.85, 0.5, 1); avatar.add(shadow);
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.003; shadow.scale.set(1.05, 0.62, 1); scene.add(shadow);
+    const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.3 }));
+    shadowCatcher.rotation.x = -Math.PI / 2; shadowCatcher.position.y = 0.001; shadowCatcher.receiveShadow = true; scene.add(shadowCatcher);
 
     function say(msg, dur = 2200) {
       bubble.textContent = msg; bubble.classList.add('show');
@@ -1717,6 +1772,8 @@
     ['hips', 'spine', 'head', 'shL', 'shR', 'elL', 'elR', 'lgL', 'lgR'].forEach(j => 'xyz'.split('').forEach(a => keys.push(j + '.' + a)));
     const c = {}; keys.forEach(k => c[k] = 0);
     let rig = null, cur = null, nextAt = Infinity, lastTouch = 0, lastPtr = 0;
+    let modelSize = null, heroVisible = true;
+    let dragRot = 0, dragVel = 0, currentRot = 0, dragging = false, dragMoved = 0, dragStartX = 0, dragLastX = 0, downAt = 0, lastInteract = 0;
     let tx = 0, ty = 0, gx = 0, gy = 0, hgx = 0, hgy = 0, blinkT = -1, nextBlink = 1500;
     let prev = { hy: 0, px: 0, py: 0 };
     const recent = [];
@@ -1726,17 +1783,37 @@
       let i; do { i = Math.floor(Math.random() * acts.length); } while (recent.includes(i));
       recent.push(i); if (recent.length > 6) recent.shift(); start(acts[i]);
     }
+    function frameAvatar() {
+      if (!modelSize) return;
+      const aspect = Math.max(camera.aspect || 1, 0.35);
+      const halfFov = THREE.MathUtils.degToRad(camera.fov) / 2;
+      const fitH = (modelSize.y / 2) / Math.tan(halfFov);
+      const fitW = (modelSize.x / 2) / (Math.tan(halfFov) * aspect);
+      const dist = Math.max(fitH, fitW) * 1.2 + modelSize.z / 2;
+      camera.position.set(0, modelSize.y * 0.55, dist);
+      camera.lookAt(0, modelSize.y * 0.49, 0);
+    }
     function resize() {
-      const r = host.getBoundingClientRect(); if (!r.width || !r.height) return;
-      renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+      const r = host.getBoundingClientRect(); if (!r.width || !r.height || !renderer) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(r.width, r.height, false);
+      camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+      frameAvatar(); renderer.render(scene, camera);
     }
     new ResizeObserver(resize).observe(host); resize();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { heroVisible = entries[0].isIntersecting; }, { threshold: 0.04 }).observe(host);
+    }
 
-    new GLTFLoader().load('./preview.glb', (gltf) => {
-      const model = gltf.scene || gltf.scenes?.[0];
-      if (!model) throw new Error('No scene found inside preview.glb');
-      const fl = model.getObjectByName('ENV_preview_floor'); if (fl?.parent) fl.parent.remove(fl);
-      const root = model.getObjectByName('RIG_avatar_root') || model;
+    if (renderer) new GLTFLoader().load('./preview.glb', (gltf) => {
+      const gltfScene = gltf.scene || gltf.scenes?.[0];
+      if (!gltfScene) throw new Error('No scene found inside preview.glb');
+      // Use only the avatar root: the GLB also embeds a preview camera, three
+      // point lights and a huge preview floor, which would fight our lighting
+      // and framing if the whole scene were added.
+      const root = gltfScene.getObjectByName('RIG_avatar_root') || gltfScene;
+      const fl = root.getObjectByName('ENV_preview_floor'); if (fl?.parent) fl.parent.remove(fl);
+      const model = root;
       model.updateMatrixWorld(true);
       const mk = (p, w) => { const g = new THREE.Group(), pw = p.userData.w || [0, 0, 0]; g.position.set(w[0] - pw[0], w[1] - pw[1], w[2] - pw[2]); g.userData.w = w; p.add(g); return g; };
       const hips = mk(root, [0, .72, 0]), spine = mk(hips, [0, .78, 0]), head = mk(spine, [0, 1.5, 0]);
@@ -1771,28 +1848,56 @@
         if (/^MESH_(eye_white|iris|pupil)|^DETAIL_eye_glint/.test(n)) eyes.push({ m, px: m.position.x, py: m.position.y, sy: m.scale.y, g: /white/.test(n) ? 0 : 1 });
         else if (/^MESH_brow/.test(n)) brows.push({ m, y: m.position.y });
       }
+      // Realism pass on the model's flat PBR materials (no textures in the
+      // GLB): environment reflection strength per surface, softer skin/hair,
+      // glossier eyes and gold, and shadows on every part.
+      const seenMats = new Set();
+      for (const m of meshes) {
+        m.castShadow = true; m.receiveShadow = true;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const mat of mats) {
+          if (!mat || seenMats.has(mat)) continue;
+          seenMats.add(mat);
+          const n = (mat.name || '').toLowerCase();
+          if ('envMapIntensity' in mat) mat.envMapIntensity = n.includes('gold') ? 1.25 : n.includes('skin') ? 0.5 : n.includes('hair') || n.includes('chestnut') ? 0.65 : 0.45;
+          if (n.includes('skin')) mat.roughness = 0.42;
+          if (n.includes('hair') || n.includes('chestnut')) mat.roughness = 0.34;
+          if (n.includes('eye') || n.includes('iris') || n.includes('pupil')) mat.roughness = 0.12;
+          if (n.includes('gold')) { mat.metalness = 0.9; mat.roughness = 0.2; }
+          mat.needsUpdate = true;
+        }
+      }
       model.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(model);
       const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
-      const scale = 2.2 / Math.max(size.x, size.y, size.z, 1);
+      const scale = 2.25 / Math.max(size.y, 0.001);
       model.scale.setScalar(scale);
       model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+      modelSize = size.multiplyScalar(scale);
       avatar.add(model);
       rig = { G, hp: hips.position.clone(), eyes, brows, mouth, sec };
-      nextAt = performance.now() + 1500;
+      nextAt = performance.now() + 1200;
+      frameAvatar();
       renderer.render(scene, camera);
-    }, undefined, (error) => {
+      avatarReady = true;
+      host.classList.add('is-ready');
+      say('Hi, I’m Aniket 👋 Drag me!', 2600);
+    }, (event) => {
+      if (event.total > 0) {
+        const pct = Math.min(100, Math.round(event.loaded / event.total * 100));
+        if (loadingBar) loadingBar.style.width = Math.max(8, pct) + '%';
+        if (loadingText) loadingText.textContent = 'Loading my 3D avatar… ' + pct + '%';
+      }
+    }, (error) => {
       console.error('Could not load preview.glb', error);
-      bubble.textContent = 'Keep preview.glb beside index.html and run via a local server.';
-      bubble.classList.add('show');
+      showFallback('Hi, I’m Aniket 👋');
     });
 
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      if (document.hidden) return;
       const dt = Math.min(clock.getDelta(), .05) || .016, t = clock.elapsedTime, now = performance.now();
-      if (!rig) return;
+      if (document.hidden || !heroVisible || !rig || !renderer) return;
       const mv = !reduced.matches && document.documentElement.dataset.motion !== 'off';
       const P = {}; let w = 0, lookW = 1;
       if (mv) {
@@ -1818,7 +1923,11 @@
       for (const k of keys) c[k] += ((P[k] || 0) - c[k]) * a;
       for (const j in rig.G) rig.G[j].rotation.set(c[j + '.x'], c[j + '.y'], c[j + '.z']);
       rig.G.hips.position.set(rig.hp.x + c['hips.px'], rig.hp.y + c['hips.py'], rig.hp.z);
-      avatar.rotation.y = P.spin || 0;
+      if (!dragging) { dragRot += dragVel; dragVel *= Math.pow(0.06, dt); if (Math.abs(dragVel) < 0.0004) dragVel = 0; }
+      const idleSway = (mv && !dragging && now - lastInteract > 6000) ? S(t * 0.4) * 0.32 : 0;
+      const targetRot = dragRot + (P.spin || 0) + idleSway;
+      currentRot += (targetRot - currentRot) * Math.min(1, dt * (dragging ? 18 : 7));
+      avatar.rotation.y = currentRot;
       const shut = clamp((blinkT >= 0 ? S(blinkT / .16 * Math.PI) : 0) + c.shut, 0, 1);
       const ex = lookW * gx * .9 + c.gaze, ey = lookW * gy * .7;
       for (const e of rig.eyes) {
@@ -1833,7 +1942,7 @@
       const drive = clamp(-(vy * .07 + vx * .5), -.5, .5), lift = clamp(-vb * .08, -.4, .4);
       for (const s of rig.sec) { const acc = (drive * s.f - s.a) * 70 - s.v * 8; s.v += acc * dt; s.a += s.v * dt; s.g.rotation.z = s.a; s.g.rotation.x = lift * s.f * .5; }
       const sh = Math.max(.5, 1 - py * 1.8);
-      shadow.scale.set(.85 * sh, .5 * sh, 1);
+      shadow.scale.set(1.05 * sh, .62 * sh, 1);
       renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
@@ -1844,12 +1953,37 @@
       tx = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth * .45), -1, 1);
       ty = clamp((e.clientY - (r.top + r.height * .25)) / (innerHeight * .45), -1, 1);
     }, { passive: true });
-    hit.addEventListener('pointerdown', () => {
-      const n = performance.now();
-      if (n - lastTouch < 900) { play('spin', 'Okay, okay! 😄'); return; }
-      lastTouch = n;
-      play(['jump', 'wave', 'cheer', 'namaste'][Math.floor(Math.random() * 4)], 'Hey, don’t touch me! 😄');
+    hit.addEventListener('pointerdown', (e) => {
+      dragging = true; dragMoved = 0; dragVel = 0;
+      dragStartX = dragLastX = e.clientX; downAt = performance.now();
+      lastInteract = performance.now();
+      try { hit.setPointerCapture(e.pointerId); } catch (_) {}
     });
+    hit.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragLastX;
+      dragLastX = e.clientX;
+      dragMoved += Math.abs(e.clientX - dragStartX);
+      if (Math.abs(e.clientX - dragStartX) > 5) {
+        dragRot += dx * 0.011;
+        dragVel = dx * 0.011;
+        lastInteract = performance.now();
+      }
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false; lastInteract = performance.now();
+      const wasTap = Math.abs(e.clientX - dragStartX) <= 5 && performance.now() - downAt < 450;
+      if (wasTap && rig) {
+        dragVel = 0;
+        const n = performance.now();
+        if (n - lastTouch < 900) { play('spin', 'Okay, okay! 😄'); return; }
+        lastTouch = n;
+        play(['jump', 'wave', 'cheer', 'namaste'][Math.floor(Math.random() * 4)], 'Hey, don’t touch me! 😄');
+      }
+    };
+    hit.addEventListener('pointerup', endDrag);
+    hit.addEventListener('pointercancel', () => { dragging = false; });
     window.addEventListener('resize', resize);
   }
   </script>
