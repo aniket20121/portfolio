@@ -1,4 +1,16 @@
-/img.png.jpeg
-/index.jsx
-/logo.png
-/new-logo.png
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Environment and logs
+.env
+*.log
