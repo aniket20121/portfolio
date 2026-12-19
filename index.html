@@ -564,29 +564,29 @@
         </div>
         <div class="cards-grid reveal">
           <article class="work-card panel tilt">
-            <div class="work-image"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop" alt="Social Media App interface" loading="lazy" width="640" height="480"></div>
+            <div class="work-image"><img src="./social.jpg" alt="Social Media App interface" loading="lazy" width="640" height="480"></div>
             <div class="work-content">
               <div>
                 <span class="tag">Community · Web application</span>
                 <h3>Social Media App</h3>
                 <p>Interactive web application for community sharing and real-time feeds.</p>
               </div>
-              <a href="./social.html" target="_blank" rel="noopener noreferrer" class="btn">Open Social Media App ↗</a>
+              <a href="./projects/social.html" target="_blank" rel="noopener noreferrer" class="btn">Open Social Media App ↗</a>
             </div>
           </article>
           <article class="work-card panel tilt">
-            <div class="work-image"><img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop" alt="Music App interface" loading="lazy" width="640" height="480"></div>
+            <div class="work-image"><img src="./music.jpg" alt="Music App interface" loading="lazy" width="640" height="480"></div>
             <div class="work-content">
               <div>
                 <span class="tag">Audio · Interface design</span>
                 <h3>Music App</h3>
                 <p>Custom spatial audio streaming player interface with playlist controls.</p>
               </div>
-              <a href="./music.html" target="_blank" rel="noopener noreferrer" class="btn">Open Music App ↗</a>
+              <a href="./projects/music.html" target="_blank" rel="noopener noreferrer" class="btn">Open Music App ↗</a>
             </div>
           </article>
           <article class="work-card panel tilt">
-            <div class="work-image"><img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800&auto=format&fit=crop" alt="Online Shopping App interface" loading="lazy" width="640" height="480"></div>
+            <div class="work-image"><img src="./shop.jpg" alt="Online Shopping App interface" loading="lazy" width="640" height="480"></div>
             <div class="work-content">
               <div>
                 <span class="tag">Commerce · Responsive design</span>
@@ -603,7 +603,7 @@
                 <h3>Explore Solar System</h3>
                 <p>Explore textured planets, fly through space, and experiment with hand controls and a gravity sandbox.</p>
               </div>
-              <a href="./explore-solar-system.html" target="_blank" rel="noopener noreferrer" class="btn">Explore Solar System ↗</a>
+              <a href="./projects/explore-solar-system.html" target="_blank" rel="noopener noreferrer" class="btn">Explore Solar System ↗</a>
             </div>
           </article>
         </div>
@@ -625,7 +625,7 @@
             <a href="tel:+917827894172">☏ +91 7827894172</a>
             <a href="https://github.com/aniket20121/portfolio" target="_blank" rel="noopener noreferrer">⌘ GitHub Profile ↗</a>
           </div>
-          <a href="./cv.pdf" download class="btn">Download CV ↓</a>
+          <a href="https://github.com/aniket20121" target="_blank" rel="noopener noreferrer" class="btn">View GitHub Profile ↗</a>
         </div>
 
         <form class="panel tilt" id="contact-form">
@@ -1732,7 +1732,7 @@
     }
     new ResizeObserver(resize).observe(host); resize();
 
-    new GLTFLoader().load('./assets/preview.glb', (gltf) => {
+    new GLTFLoader().load('./preview.glb', (gltf) => {
       const model = gltf.scene || gltf.scenes?.[0];
       if (!model) throw new Error('No scene found inside preview.glb');
       const fl = model.getObjectByName('ENV_preview_floor'); if (fl?.parent) fl.parent.remove(fl);
@@ -1782,8 +1782,8 @@
       nextAt = performance.now() + 1500;
       renderer.render(scene, camera);
     }, undefined, (error) => {
-      console.error('Could not load assets/preview.glb', error);
-      bubble.textContent = 'Keep preview.glb in ./assets and run via a local server.';
+      console.error('Could not load preview.glb', error);
+      bubble.textContent = 'Keep preview.glb beside index.html and run via a local server.';
       bubble.classList.add('show');
     });
 
