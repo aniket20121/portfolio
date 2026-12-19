@@ -80,6 +80,11 @@
 
     .container { width: min(560px, 92%); margin-inline: auto; }
     .container-wide { width: min(1220px, 94%); margin-inline: auto; }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 14px auto 0; position: relative; z-index: 5; }
+    .hero-chips .tilt-chip { margin: 0; }
+    .scorpio-chip { border: 1px solid rgba(255,255,255,.25); background: rgba(255,122,24,.14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #ffc9a3; border-radius: 30px; padding: 10px 18px; font-size: .78rem; cursor: pointer; transition: background .2s ease, color .2s ease, transform .15s ease; }
+    .scorpio-chip:active { transform: scale(.96); }
+    .scorpio-chip[aria-pressed="true"] { background: linear-gradient(135deg, rgba(255,122,24,.55), rgba(255,42,109,.5)); color: #fff; border-color: rgba(255,201,163,.65); box-shadow: 0 6px 22px rgba(255,92,40,.35); }
     @media (min-width: 900px) { .container { width: min(1140px, 92%); } }
     section { padding: 72px 0; }
     .text-center { text-align: center; }
@@ -330,7 +335,7 @@
     }
 
     /* Real 3D Ghibli avatar (procedural Three.js character) */
-    .hero-model { position: relative; width: min(100%, 420px); height: clamp(340px, 88vw, 480px); margin: 10px auto 0; overflow: hidden; border-radius: 30px; transform-style: preserve-3d; will-change: transform;
+    .hero-model { position: relative; width: min(100%, 420px); height: clamp(340px, 88vw, 480px); margin: 10px auto 18px; overflow: hidden; border-radius: 30px; transform-style: flat; will-change: auto; isolation: isolate; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
       background:
         radial-gradient(120% 55% at 50% 108%, rgba(74,140,74,.85) 0 42%, rgba(74,140,74,0) 62%),
         radial-gradient(90% 42% at 12% 104%, rgba(96,164,92,.8) 0 40%, rgba(96,164,92,0) 60%),
@@ -342,11 +347,11 @@
     #avatar-canvas:active { cursor: grabbing; }
     #avatar-roamer.ready #avatar-canvas { opacity: 1; }
     #avatar-roamer::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, transparent 68%, rgba(5,8,20,.45) 100%); }
-    #avatar-roamer .model-label { position: absolute; left: 18px; bottom: 54px; z-index: 4; color: #fff; font-size: .68rem; font-weight: 600; letter-spacing: .18em; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.65); }
+    #avatar-roamer .model-label { position: absolute; left: 18px; bottom: 88px; z-index: 4; color: #fff; font-size: .68rem; font-weight: 600; letter-spacing: .18em; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.65); }
     #avatar-roamer .model-label span { color: var(--pink); }
-    #avatar-roamer .avatar-hint { position: absolute; left: 18px; bottom: 18px; z-index: 4; color: rgba(255,255,255,.85); font-size: .66rem; font-weight: 500; letter-spacing: .08em; pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-    #avatar-roamer .avatar-actions { position: absolute; right: 12px; bottom: 12px; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 62%; }
-    #avatar-roamer .avatar-actions button { border: 1px solid rgba(255,255,255,.45); background: rgba(10,16,34,.42); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; border-radius: 999px; padding: 7px 12px; font: 600 .7rem "Poppins", sans-serif; cursor: pointer; transition: background .2s ease, transform .15s ease; }
+    #avatar-roamer .avatar-hint { position: absolute; left: 0; right: 0; bottom: 58px; text-align: center; z-index: 4; color: rgba(255,255,255,.85); font-size: .66rem; font-weight: 500; letter-spacing: .08em; pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+    #avatar-roamer .avatar-actions { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 5; display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; }
+    #avatar-roamer .avatar-actions button { border: 1px solid rgba(255,255,255,.45); background: rgba(10,16,34,.42); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; border-radius: 999px; padding: 7px 10px; font: 600 .68rem; white-space: nowrap; "Poppins", sans-serif; cursor: pointer; transition: background .2s ease, transform .15s ease; }
     #avatar-roamer .avatar-actions button:hover { background: rgba(255,42,109,.55); }
     #avatar-roamer .avatar-actions button:active { transform: scale(.94); }
     #avatar-roamer:not(.ready) .avatar-actions, #avatar-roamer:not(.ready) .avatar-hint { display: none; }
@@ -606,15 +611,15 @@
       .hero { width: min(1140px, 92%); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr); align-items: center; gap: 44px; }
       .hero-model { grid-column: 2; grid-row: 1; width: 100%; height: min(72vh, 580px); }
       .hero > .scene { display: none; }
-      .hero > .tilt-chip { grid-column: 1; }
+      .hero > .hero-chips { grid-column: 1; justify-content: flex-start; }
     }
 
     /* Mobile adjustments */
     @media (max-width: 899px) {
       .hero > .scene { display: none !important; }
       .hero { min-height: auto; padding-top: 24px; gap: 20px; }
-      .hero-model { height: clamp(360px, 96vw, 460px); width: 100%; margin: 0 auto; }
-      .hero > .tilt-chip { position: relative; z-index: 5; margin-bottom: calc(var(--nav-h) + var(--sab) + 22px); }
+      .hero-model { height: clamp(360px, 96vw, 460px); width: 100%; margin: 0 auto 16px; }
+      .hero > .hero-chips { position: relative; z-index: 5; margin-bottom: calc(var(--nav-h) + var(--sab) + 22px); }
       .panel, .site-header, .tabbar, .btn, .icon-btn, .tab, .fan-arrow-btn, .fan-dots-track {
         backdrop-filter: blur(12px) saturate(140%) !important;
         -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
@@ -705,7 +710,10 @@
         <p class="scene-caption">A DIFFERENT PERSPECTIVE</p>
       </div>
 
-      <button class="tilt-chip" id="tilt-chip" type="button">📱 Enable 3D tilt</button>
+      <div class="hero-chips">
+        <button class="tilt-chip" id="tilt-chip" type="button">📱 Enable 3D tilt</button>
+        <button class="scorpio-chip" id="scorpio-chip" type="button" aria-pressed="true" title="Scorpio follows your finger or cursor. Tap anywhere and it stings!">🦂 Scorpio ON</button>
+      </div>
     </section>
 
     <!-- ABOUT -->
@@ -1350,6 +1358,32 @@
     let width = 0, height = 0, dpr = 1;
     let time = 0, walkPhase = 0, lastTime = 0;
     let started = false, visible = true;
+    let enabled = true;
+    try { enabled = localStorage.getItem("scorpio-enabled") !== "off"; } catch (e) {}
+    const scorpioBtn = document.getElementById("scorpio-chip");
+    function paintScorpioBtn() {
+      if (!scorpioBtn) return;
+      scorpioBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+      scorpioBtn.textContent = enabled ? "🦂 Scorpio ON" : "🦂 Turn on Scorpio";
+    }
+    function setScorpio(on) {
+      enabled = on;
+      try { localStorage.setItem("scorpio-enabled", on ? "on" : "off"); } catch (e) {}
+      paintScorpioBtn();
+      if (!on) {
+        canvas.classList.remove("on");
+        document.documentElement.classList.remove("scorpion-ready");
+        ctx.clearRect(0, 0, width, height);
+      } else if (!motionOff()) {
+        if (!started) { started = true; place(Math.max(72, innerWidth - 90), Math.max(110, innerHeight - 160)); }
+        visible = true;
+        canvas.classList.add("on");
+        if (!isTouch) document.documentElement.classList.add("scorpion-ready");
+        burst(pointer.x, pointer.y);
+      }
+    }
+    if (scorpioBtn) scorpioBtn.addEventListener("click", () => setScorpio(!enabled));
+    paintScorpioBtn();
     let hovering = false, hoverBlend = 0;
     let strike = 0, speed = 0, idleFor = 0;
 
@@ -1383,6 +1417,7 @@
     }
 
     function setTarget(x, y, el) {
+      if (!enabled) return;
       pointer.tx = x; pointer.ty = y; visible = true; idleFor = 0;
       if (el !== undefined) hovering = checkInteractive(el);
       if (!started) {
@@ -1396,6 +1431,7 @@
     }
 
     function burst(x, y) {
+      if (!enabled) return;
       strike = 1;
       const n = isTouch ? 6 : 8;
       for (let i = 0; i < n; i++) {
@@ -1423,10 +1459,10 @@
 
     document.addEventListener("mouseleave", () => { if (!isTouch) { visible = false; canvas.classList.remove("on"); } });
     document.addEventListener("mouseenter", () => {
-      if (started && !isTouch && !motionOff()) { visible = true; canvas.classList.add("on"); }
+      if (enabled && started && !isTouch && !motionOff()) { visible = true; canvas.classList.add("on"); }
     });
 
-    if (isTouch && !motionOff()) {
+    if (isTouch && enabled && !motionOff()) {
       started = true;
       place(Math.max(72, innerWidth - 90), Math.max(110, innerHeight - 160));
       canvas.classList.add("on");
@@ -1685,6 +1721,7 @@
 
     function frame(now) {
       requestAnimationFrame(frame);
+      if (!enabled) { lastTime = now; return; }
       if (motionOff() || document.hidden || !started || !visible) {
         lastTime = now;
         if (motionOff()) { canvas.classList.remove("on"); document.documentElement.classList.remove("scorpion-ready"); }
@@ -1925,6 +1962,10 @@
   <!-- ================= REAL 3D GHIBLI AVATAR (procedural) ================= -->
   <script type="module">
   (async () => {
+    try { await initAvatar(); }
+    catch (e) { console.warn('3D avatar failed, keeping Ghibli poster.', e); }
+  })();
+  async function initAvatar() {
     const host = document.getElementById('avatar-roamer');
     if (!host) return;
     const canvas = host.querySelector('#avatar-canvas');
@@ -1941,23 +1982,27 @@
       hideTimer = setTimeout(() => bubble.classList.remove('show'), 2800);
     }
 
-    let THREE, RoomEnvironment;
+    let THREE, RoomEnvironment = null;
     try {
       THREE = await import('three');
-      ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
     } catch (e) {
       console.warn('3D avatar: Three.js failed to load, keeping Ghibli poster.', e);
       return; // poster image stays visible as fallback
     }
+    try { ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js')); }
+    catch (e) { console.warn('3D avatar: RoomEnvironment unavailable, lights-only.', e); }
+    // wait two frames so the card has real layout size before creating WebGL
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false });
     } catch (e) {
       console.warn('3D avatar: WebGL unavailable, keeping Ghibli poster.', e);
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 1.75));
+    renderer.setClearColor(0x8fd0f2, 1);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1969,14 +2014,32 @@
     let camDist = 6.7;
     camera.position.set(0, 2.0, camDist);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    // explicit Ghibli sky gradient background — canvas can never be black
+    try {
+      const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+      const g = c.getContext('2d'); const grad = g.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, '#6fc3f0'); grad.addColorStop(0.45, '#a8dcf5');
+      grad.addColorStop(0.75, '#dff3e4'); grad.addColorStop(1, '#bfe3c0');
+      g.fillStyle = grad; g.fillRect(0, 0, 4, 512);
+      const sky = new THREE.CanvasTexture(c);
+      sky.colorSpace = THREE.SRGBColorSpace;
+      scene.background = sky;
+    } catch (e) { scene.background = new THREE.Color(0x8fd0f2); }
+    scene.fog = new THREE.Fog(0xcfe8d8, 12, 30);
+    if (RoomEnvironment) {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmrem.dispose();
+      } catch (e) { console.warn('3D avatar: PMREM failed, lights-only.', e); }
+    }
+    scene.add(new THREE.AmbientLight(0xffffff, 0.38));
 
     // ---- Lights: warm sun key + cool fill + pink/cyan rims (matches site) ----
     const sun = new THREE.DirectionalLight(0xfff1dd, 2.6);
     sun.position.set(3.2, 6, 4.5);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(512, 512);
     sun.shadow.camera.left = -2.4; sun.shadow.camera.right = 2.4;
     sun.shadow.camera.top = 4.2; sun.shadow.camera.bottom = -0.4;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 16;
@@ -1988,7 +2051,7 @@
     rimPink.position.set(-3.5, 3.4, -4); scene.add(rimPink);
     const rimCyan = new THREE.DirectionalLight(0x53d8ff, 0.9);
     rimCyan.position.set(3.5, 2.6, -4); scene.add(rimCyan);
-    scene.add(new THREE.HemisphereLight(0xcfeaff, 0x5d8a5a, 0.55));
+    scene.add(new THREE.HemisphereLight(0xcfeaff, 0x5d8a5a, 0.9));
 
     // ---- Materials ----
     const M = {
@@ -2450,12 +2513,24 @@
     let onScreen = true;
     new IntersectionObserver(en => { onScreen = en[0].isIntersecting; }, { threshold: 0.05 }).observe(host);
 
+    let contextLost = false;
+    canvas.addEventListener('webglcontextlost', e => {
+      e.preventDefault(); contextLost = true;
+      host.classList.remove('ready');
+      console.warn('3D avatar: WebGL context lost, poster restored.');
+    });
+    canvas.addEventListener('webglcontextrestored', () => { contextLost = false; resize(); });
+
     const clock = new THREE.Clock();
-    let elapsed = 0, ready = false;
+    let elapsed = 0, ready = false, framesRendered = 0, blackFrames = 0;
     function frame() {
+      if (blackFrames > 150) return; // give up: poster stays, never a black box
       requestAnimationFrame(frame);
       const dt = Math.min(clock.getDelta(), 0.05);
-      if (!onScreen || document.hidden) return;
+      if (contextLost || !onScreen || document.hidden) return;
+      // self-heal sizing if layout changed after init (fonts, rotation, reveal)
+      if (host.clientWidth && (Math.abs(canvas.width - host.clientWidth * renderer.getPixelRatio()) > 2 ||
+          Math.abs(canvas.height - host.clientHeight * renderer.getPixelRatio()) > 2)) resize();
       if (!motionOff()) elapsed += dt;
       // inertia + idle auto-rotate
       if (!dragging) {
@@ -2470,15 +2545,36 @@
       clouds.forEach((c, i) => { if (!motionOff()) c.position.x += Math.sin(elapsed * 0.12 + i * 2.1) * 0.0006; });
       pose(elapsed, motionOff() ? 0 : dt);
       renderer.render(scene, camera);
-      if (!ready) {
-        ready = true;
-        host.classList.add('ready');
-        setTimeout(() => say(greetings[0]), 700);
+      framesRendered++;
+      if (!ready && framesRendered >= 5) {
+        // Verify real pixels (sky/meadow/character) before hiding the poster.
+        // A black or empty frame keeps the Ghibli poster visible.
+        let ok = false;
+        try {
+          const gl = renderer.getContext();
+          const px = new Uint8Array(4);
+          const pts = [[0.5, 0.25], [0.5, 0.55], [0.3, 0.85], [0.7, 0.85], [0.5, 0.92]];
+          let bright = 0, green = 0;
+          for (const [fx, fy] of pts) {
+            gl.readPixels(Math.floor(canvas.width * fx), Math.floor(canvas.height * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+            if (px[0] + px[1] + px[2] > 180) bright++;
+            if (px[1] > px[0] + 12 && px[1] > 70) green++;
+          }
+          ok = bright >= 3 && green >= 1;
+        } catch (e) { ok = true; } // sampling unsupported: trust the render
+        if (ok) {
+          ready = true;
+          host.classList.add('ready');
+          setTimeout(() => say(greetings[0]), 700);
+        } else {
+          blackFrames++;
+          if (blackFrames === 1) console.warn('3D avatar: frame looks black, keeping poster and retrying.');
+        }
       }
     }
     frame();
-    console.info('3D avatar ready:', (() => { let n = 0; root.traverse(o => { if (o.isMesh) n++; }); return n; })(), 'meshes');
-  })();
+    console.info('3D avatar initialised:', (() => { let n = 0; root.traverse(o => { if (o.isMesh) n++; }); return n; })(), 'meshes');
+  }
   </script>
 </body>
 </html>
