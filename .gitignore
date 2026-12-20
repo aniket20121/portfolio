@@ -1,16 +1,5 @@
-# Operating system files
+node_modules
+dist
+dist-single
 .DS_Store
-Thumbs.db
-
-# Editor files
-.vscode/
-.idea/
-*.swp
-
-# Dependencies and build output
-node_modules/
-dist/
-
-# Environment and logs
-.env
-*.log
+public/
