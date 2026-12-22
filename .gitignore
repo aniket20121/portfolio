@@ -1,16 +1,19 @@
-# Operating system files
+node_modules
+dist
+dist-single
 .DS_Store
-Thumbs.db
-
-# Editor files
-.vscode/
-.idea/
-*.swp
-
-# Dependencies and build output
-node_modules/
-dist/
-
-# Environment and logs
-.env
 *.log
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+*service-account*.json
+firebase-adminsdk*.json
+.netlify
