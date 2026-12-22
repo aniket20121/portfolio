@@ -2,4 +2,18 @@ node_modules
 dist
 dist-single
 .DS_Store
-public/
+*.log
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+*service-account*.json
+firebase-adminsdk*.json
+.netlify

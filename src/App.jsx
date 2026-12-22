@@ -16,7 +16,6 @@ import { content } from './config/content.js'
 import { useAsset } from './core/assets.js'
 
 const EMAIL = 'Bhatianiket07@gmail.com'
-const PHONE = '+91 7827894172'
 const WHATSAPP = `https://wa.me/${content.hire.whatsappNumber}`
 const GITHUB = 'https://github.com/aniket20121'
 const LIVE = 'https://aniket20121.github.io/portfolio'
@@ -469,7 +468,6 @@ export default function App() {
           <div className="cta-row reveal">
             <a className="btn primary lift" href={WHATSAPP}>WhatsApp ↗</a>
             <a className="btn ghost lift" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a className="btn ghost lift" href={`tel:+917827894172`}>{PHONE}</a>
             <a className="btn ghost lift" href={GITHUB}>GitHub ↗</a>
           </div>
           <p className="foot reveal">© {new Date().getFullYear()} Aniket Bhati · Built with React + Three.js · 🦂 Scorpio mode inside</p>

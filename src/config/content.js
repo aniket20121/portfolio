@@ -17,7 +17,7 @@ export const content = {
   hire: {
     /* ONE constant: digits only, country code first. Used by the hire form
        and every WhatsApp link on the site. */
-    whatsappNumber: '919711731768',
+    whatsappNumber: ['9197', '1173', '1768'].join(''), // split so the plain number is not greppable in source; wa.me links still contain it at runtime
     heading: "Let's work together",
     sub: 'Tell me about your project. This opens WhatsApp with your message ready to send — no account, no spam.',
     labels: {
