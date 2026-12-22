@@ -192,7 +192,7 @@ export default function HireSection() {
     } catch { /* clipboard unavailable: link still works */ }
   }
 
-  const floatField = (k, { textarea = false, type = 'text', autoComplete } = {}) => (
+  const floatField = (k, { textarea = false, type = 'text', autoComplete, inputMode } = {}) => (
     <div className="hire-field" ref={(el) => (refs.current[k] = el)}>
       <div className={`hire-float ${f[k] ? 'filled' : ''} ${errors[k] ? 'bad' : ''}`}>
         {textarea ? (
@@ -204,7 +204,7 @@ export default function HireSection() {
           />
         ) : (
           <input
-            id={`hire-${k}`} type={type} autoComplete={autoComplete}
+            id={`hire-${k}`} type={type} autoComplete={autoComplete} inputMode={inputMode}
             value={f[k]} placeholder={k === 'reference' ? H.placeholders.reference : ' '}
             aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `hire-${k}-err` : undefined}
             onChange={(e) => set(k, e.target.value)} onBlur={() => onBlur(k)}
@@ -238,7 +238,7 @@ export default function HireSection() {
         <ChipGroup label={H.labels.deadline} options={H.deadlines} value={f.deadline}
           onPick={(v) => set('deadline', v)} />
         <div className="hire-wide">{floatField('details', { textarea: true })}</div>
-        <div className="hire-wide">{floatField('reference', { type: 'url' })}</div>
+        <div className="hire-wide">{floatField('reference', { type: 'url', autoComplete: 'url', inputMode: 'url' })}</div>
       </div>
 
       <div className="hire-submit-wrap">
@@ -265,7 +265,7 @@ export default function HireSection() {
         <div className="hire-fallback" role="alert">
           <p>{H.blocked}</p>
           <div className="cta-row">
-            <a className="btn primary lift" href={fallback.link} target="_blank" rel="noopener noreferrer">
+            <a className="btn primary lift" href={fallback.link}>
               {H.openWhatsapp} ↗
             </a>
             <button type="button" className="btn ghost lift" onClick={copyMessage}>

@@ -13,6 +13,7 @@ import SpeechBubble from './components/SpeechBubble.jsx'
 import { startQualityGovernor } from './core/quality.js'
 import { appStore, useAppState } from './core/state.js'
 import { content } from './config/content.js'
+import { useAsset } from './core/assets.js'
 
 const EMAIL = 'Bhatianiket07@gmail.com'
 const PHONE = '+91 7827894172'
@@ -208,6 +209,7 @@ export default function App() {
   const dragRef = useRef({ target: 0, current: 0, dragging: false, lastX: 0 })
   const [dragging, setDragging] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false) /* MOBILE FIX: hamburger drawer state */
   const mode = useAppState((st) => st.mode)
   /* ?game=1 deep-link + lazy-prefetch the game chunk after first paint */
   useEffect(() => {
@@ -283,9 +285,10 @@ export default function App() {
     onPointerLeave: () => { dragRef.current.dragging = false; setDragging(false) },
   }
 
+  const profileSrc = useAsset('assets/profile.jpg')
   const fallback = (
     <div className="gl-fallback">
-      <img src="assets/profile.jpg" alt="Aniket Bhati" />
+      <img src={profileSrc} alt="Aniket Bhati" />
     </div>
   )
 
@@ -347,6 +350,23 @@ export default function App() {
         >
           🦂 {scorpio ? 'Scorpio ON' : 'Turn on Scorpio'}
         </button>
+        {/* MOBILE FIX: hamburger + drawer (hidden on desktop via CSS) */}
+        <button
+          className="menu-btn"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          {menuOpen ? '✕' : '☰'}
+        </button>
+        {menuOpen && (
+          <nav className="mobile-menu" aria-label="Mobile">
+            <a href="#reels" onClick={() => setMenuOpen(false)}>Reels</a>
+            <a href="#projects" onClick={() => setMenuOpen(false)}>Projects</a>
+            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          </nav>
+        )}
       </header>
 
       <main id="top">
@@ -359,8 +379,10 @@ export default function App() {
             This whole page is a tiny world — drag it, scroll it, explore it.
           </p>
           <div className="cta-row reveal">
+            {/* MOBILE FIX: clear Hire Me CTA in hero (hidden on desktop) */}
+            <a className="btn primary lift mobile-hire-cta" href="#hire">Hire Me</a>
             <a className="btn primary lift" href="#reels">Watch my work ↓</a>
-            <a className="btn ghost lift" href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp me ↗</a>
+            <a className="btn ghost lift" href={WHATSAPP}>WhatsApp me ↗</a>
           </div>
           <div className="stats reveal">
             <div><strong><Counter to={12} /></strong><span>reels / month</span></div>
@@ -383,13 +405,13 @@ export default function App() {
               <p className="price-tag">Trial pack</p>
               <p className="price">₹2,000</p>
               <p>5 reels · hooks, captions, trending audio · 50% advance</p>
-              <a className="btn primary lift" href={WHATSAPP} target="_blank" rel="noreferrer">Start trial ↗</a>
+              <a className="btn primary lift" href={WHATSAPP}>Start trial ↗</a>
             </article>
             <article className="price-card featured lift reveal">
               <p className="price-tag">Monthly ⭐</p>
               <p className="price">₹6,000<span>/month</span></p>
               <p>12 reels a month · priority delivery · content ideas included</p>
-              <a className="btn primary lift" href={WHATSAPP} target="_blank" rel="noreferrer">Go monthly ↗</a>
+              <a className="btn primary lift" href={WHATSAPP}>Go monthly ↗</a>
             </article>
           </div>
         </section>
@@ -411,7 +433,7 @@ export default function App() {
         {/* ABOUT */}
         <section id="about" className="section">
           <div className="about-card reveal">
-            <img src="assets/profile.jpg" alt="Aniket Bhati" loading="lazy" decoding="async" />
+            <img src={profileSrc} alt="Aniket Bhati" loading="lazy" decoding="async" />
             <div>
               <p className="kicker">Behind the screen</p>
               <KineticTitle words={[{ text: 'A little' }, { text: 'about', cls: 'kt-serif' }, { text: 'ME.', cls: 'kt-red' }]} />
@@ -445,10 +467,10 @@ export default function App() {
           <p className="kicker reveal">Got a project or a reel to cut?</p>
           <KineticTitle words={[{ text: "LET'S" }, { text: 'make', cls: 'kt-serif' }, { text: 'SOMETHING', cls: 'kt-outline' }, { text: 'COOL.', cls: 'kt-red' }]} />
           <div className="cta-row reveal">
-            <a className="btn primary lift" href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp ↗</a>
+            <a className="btn primary lift" href={WHATSAPP}>WhatsApp ↗</a>
             <a className="btn ghost lift" href={`mailto:${EMAIL}`}>{EMAIL}</a>
             <a className="btn ghost lift" href={`tel:+917827894172`}>{PHONE}</a>
-            <a className="btn ghost lift" href={GITHUB} target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a className="btn ghost lift" href={GITHUB}>GitHub ↗</a>
           </div>
           <p className="foot reveal">© {new Date().getFullYear()} Aniket Bhati · Built with React + Three.js · 🦂 Scorpio mode inside</p>
         </section>

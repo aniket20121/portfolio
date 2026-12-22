@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { comparePairs } from '../config/compare.js'
 import { loop } from '../core/loop.js'
+import { useAsset } from '../core/assets.js'
 
 gsap.registerPlugin(ScrollTrigger)
 const clamp = (v) => Math.min(98, Math.max(2, v))
@@ -19,6 +20,9 @@ export default function CompareSection() {
   const edRef = useRef(null)
   const st = useRef({ target: 50, current: 50, dragging: false, visible: false, demoDone: false, demoTween: null })
   const pair = comparePairs[active]
+  const rawSrc = useAsset(pair.raw)
+  const edSrc = useAsset(pair.edited)
+  const pairPoster = useAsset(pair.poster)
 
   /* smoothed handle via core loop: lerp 0.18, update only --x */
   useEffect(() => loop.add(() => {
@@ -136,10 +140,10 @@ export default function CompareSection() {
 
       <div ref={stageRef} className="cmp-stage" style={{ '--x': '50%' }}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <video key={`raw-${pair.id}`} ref={rawRef} className="cmp-layer" src={pair.raw}
-          poster={pair.poster} muted loop playsInline preload="metadata" />
-        <video key={`ed-${pair.id}`} ref={edRef} className="cmp-layer cmp-edited" src={pair.edited}
-          poster={pair.poster} muted={muted} loop playsInline preload="metadata" />
+        <video key={`raw-${pair.id}`} ref={rawRef} className="cmp-layer" src={rawSrc}
+          poster={pairPoster} muted loop playsInline preload="metadata" />
+        <video key={`ed-${pair.id}`} ref={edRef} className="cmp-layer cmp-edited" src={edSrc}
+          poster={pairPoster} muted={muted} loop playsInline preload="metadata" />
         <span className="cmp-pill cmp-pill-raw" style={{ opacity: xShown < 18 ? 0 : 1 }}>RAW</span>
         <span className="cmp-pill cmp-pill-ed" style={{ opacity: xShown > 82 ? 0 : 1 }}>EDITED</span>
         <div className="cmp-handle" role="slider" tabIndex={0} aria-label="Before after slider"

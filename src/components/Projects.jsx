@@ -109,7 +109,7 @@ function SocialMini({ active }) {
   )
 }
 
-/* ---------- Shopping storefront (from his Online Shopping App) ---------- */
+/* ---------- Aniket Cart (full demo store: github.com/aniket20121/aniket-cart) ---------- */
 const PRODUCTS = [
   { id: 1, name: 'Scorpio Hoodie', price: '₹1,499', emoji: '🦂', grad: 'linear-gradient(150deg,#7c2d12,#1c0a05)' },
   { id: 2, name: 'Liquid Glass Cap', price: '₹799', emoji: '🧢', grad: 'linear-gradient(150deg,#155e75,#04141c)' },
@@ -127,10 +127,10 @@ function ShopMini() {
   return (
     <div className="mini shop-mini">
       <div className="mini-head">
-        <span className="mini-logo">ShopGlass<span>.</span></span>
+        <span className="mini-logo">AniketCart<span>.</span></span>
         <span className={`cart-pill ${cart ? 'pop' : ''}`} key={cart}>🛒 Cart · {cart}</span>
       </div>
-      <p className="mini-sub">Glassmorphic storefront with buttery cart flows. Try adding something 👇</p>
+      <p className="mini-sub">A full demo store — 44 products, coupons, orders &amp; admin. Try the mini cart 👇</p>
       <div className="product-grid">
         {PRODUCTS.map((p) => (
           <article key={p.id} className="product lift">
@@ -146,8 +146,8 @@ function ShopMini() {
         ))}
       </div>
       <div className="shop-foot">
-        <span>{cart ? `${cart} item${cart > 1 ? 's' : ''} in your glass cart` : 'Your cart is feeling light…'}</span>
-        <button className="play-btn wide lift" onClick={() => setCart(0)}>Checkout ↗</button>
+        <span>{cart ? `${cart} item${cart > 1 ? 's' : ''} in your cart` : 'Your cart is feeling light…'}</span>
+        <a className="play-btn wide lift" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', whiteSpace: 'nowrap' }} href="https://github.com/aniket20121/aniket-cart">View on GitHub ↗</a>
       </div>
     </div>
   )
@@ -207,9 +207,9 @@ const PROJECTS = [
     href: `${LIVE}/projects/social.html`, Mini: SocialMini,
   },
   {
-    id: 'shop', title: 'Online Shopping App', tag: 'Commerce · Glass cart', hue: '#fbbf24',
-    desc: 'Responsive glassmorphic storefront. The cart actually works — add something, watch it pop.',
-    href: LIVE, Mini: ShopMini,
+    id: 'shop', title: 'Aniket Cart — Shopping App', tag: 'React · Cart · Orders · Admin', hue: '#fbbf24',
+    desc: 'A full demo store: 44 products with search and filters, cart and coupons, COD + Razorpay test payments, order tracking and an admin panel.',
+    href: 'https://github.com/aniket20121/aniket-cart', Mini: ShopMini,
   },
   {
     id: 'solar', title: 'Explore Solar System', tag: 'Interactive · 3D space', hue: '#a78bfa',
@@ -262,7 +262,7 @@ export default function ProjectsShowcase() {
             transform: `translateY(${d * 52}vh) rotate(${d * -5}deg) scale(${1 - Math.min(0.22, ad * 0.14)})`,
             opacity: Math.max(0, 1 - ad * 1.12),
             zIndex: 10 - Math.round(ad * 2),
-            pointerEvents: ad < 0.45 ? 'auto' : 'none',
+            pointerEvents: ad < 0.8 ? 'auto' : 'none',
             visibility: ad > 0.95 ? 'hidden' : 'visible',
           }
           return (
@@ -270,14 +270,17 @@ export default function ProjectsShowcase() {
               <div className="proj-copy">
                 <p className="proj-count">{String(i + 1).padStart(2, '0')} / 04</p>
                 <p className="tag" style={{ color: p.hue }}>{p.tag}</p>
-                <h3>{p.title}</h3>
+                <h3><a className="proj-title-link" href={p.href} tabIndex={i === active ? 0 : -1}>{p.title}</a></h3>
                 <p className="proj-desc">{p.desc}</p>
-                <a className="btn ghost lift" href={p.href} target="_blank" rel="noreferrer" tabIndex={i === active ? 0 : -1}>
+                <a className="btn ghost lift proj-open-btn" href={p.href} tabIndex={i === active ? 0 : -1}>
                   Open full project ↗
                 </a>
               </div>
               <div className="proj-device lift">
                 <p.Mini active={i === active} />
+                <a className="proj-open-chip" href={p.href} tabIndex={i === active ? 0 : -1} aria-label={`Open ${p.title}`}>
+                  Open project ↗
+                </a>
               </div>
             </article>
           )

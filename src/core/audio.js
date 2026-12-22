@@ -7,6 +7,7 @@ import { tracks } from '../config/tracks.js'
 import { appStore } from './state.js'
 import { loop } from './loop.js'
 import { avatar } from './avatar.js'
+import { resolveAsset } from './assets.js'
 
 const LS_VOL = 'portfolio-music-volume'
 const LS_MUTE = 'portfolio-music-muted'
@@ -59,7 +60,7 @@ function ensureGraph() {
   el = new Audio()
   el.crossOrigin = 'anonymous'
   el.preload = 'auto'
-  el.src = tracks[index].src
+  resolveAsset(tracks[index].src).then((u) => { if (el) el.src = u }).catch(() => {})
   el.addEventListener('ended', () => { if (performance.now() - switchingAt > 800) audio.next(true) })
   el.addEventListener('error', () => { playing = false; appStore.set({ musicOn: false }); emit() })
   const source = ctx.createMediaElementSource(el) // once per element
@@ -161,14 +162,14 @@ export const audio = {
   async next(auto = false) {
     index = (index + 1) % tracks.length
     switchingAt = performance.now()
-    if (el) el.src = tracks[index].src
+    if (el) { const t = tracks[index].src; resolveAsset(t).then((u) => { if (el) el.src = u }).catch(() => {}) }
     emit()
     if (playing || auto) return audio.play()
   },
   async prev() {
     index = (index - 1 + tracks.length) % tracks.length
     switchingAt = performance.now()
-    if (el) el.src = tracks[index].src
+    if (el) { const t = tracks[index].src; resolveAsset(t).then((u) => { if (el) el.src = u }).catch(() => {}) }
     emit()
     if (playing) return audio.play()
   },

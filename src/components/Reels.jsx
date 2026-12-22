@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { reels, REEL_PLACEHOLDER } from '../config/reels.js'
+import { resolveAsset, useAsset } from '../core/assets.js'
 
 gsap.registerPlugin(Flip, ScrollTrigger)
 const reduced = () =>
@@ -27,12 +28,16 @@ function ReelCard({ reel, index, onOpen, cardRefs }) {
   const intentRef = useRef()
   const [playing, setPlaying] = useState(false)
 
+  const poster = useAsset(reel.poster)
   const play = useCallback(() => {
     const v = videoRef.current
     if (!v) return
-    if (!v.src) v.src = reel.src // lazy: only set on intent/visibility
     claim(v)
-    v.play().catch(() => {})
+    if (v.src) { v.play().catch(() => {}); return }
+    resolveAsset(reel.src).then((u) => {
+      if (videoRef.current === v && !v.src) v.src = u
+      v.play().catch(() => {})
+    }).catch(() => {})
   }, [reel.src])
 
   const pause = useCallback(() => {
@@ -105,14 +110,14 @@ function ReelCard({ reel, index, onOpen, cardRefs }) {
       <div className="reel2-border">
         <div className="reel2-phone">
           <span className="reel2-notch" aria-hidden="true" />
-          <img className="reel2-poster" src={reel.poster} alt="" loading="lazy" decoding="async" />
+          <img className="reel2-poster" src={poster} alt="" loading="lazy" decoding="async" />
           <video
             ref={videoRef}
             muted
             loop
             playsInline
             preload="none"
-            poster={reel.poster}
+            poster={poster}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onTimeUpdate={(e) => {
@@ -135,7 +140,7 @@ function ReelCard({ reel, index, onOpen, cardRefs }) {
 
 function PlaceholderCard({ href }) {
   return (
-    <a className="reel2-card reel2-placeholder" href={href} target="_blank" rel="noreferrer">
+    <a className="reel2-card reel2-placeholder" href={href}>
       <div className="reel2-border">
         <div className="reel2-phone reel2-empty">
           <span className="reel2-notch" aria-hidden="true" />
@@ -151,6 +156,8 @@ function PlaceholderCard({ href }) {
 
 function ReelModal({ reel, onClose, modalRef }) {
   const videoRef = useRef()
+  const modalSrc = useAsset(reel.src)
+  const modalPoster = useAsset(reel.poster)
   const [muted, setMuted] = useState(true)
   const touchY = useRef(null)
 
@@ -184,7 +191,7 @@ function ReelModal({ reel, onClose, modalRef }) {
           if (touchY.current != null && e.touches[0].clientY - touchY.current > 90) onClose()
         }}
       >
-        <video ref={videoRef} src={reel.src} poster={reel.poster} muted={muted} loop playsInline autoPlay />
+        <video ref={videoRef} src={modalSrc} poster={modalPoster} muted={muted} loop playsInline autoPlay />
         <div className="reel-modal-bar">
           <span>{reel.title}</span>
           <button type="button" aria-label={muted ? 'Unmute' : 'Mute'}
