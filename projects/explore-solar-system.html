@@ -347,10 +347,15 @@ function surface(o,seed=0){
   if(o.spot){const g=x.createRadialGradient(W*.68,H*.62,2,W*.68,H*.62,26);g.addColorStop(0,'rgba(190,70,40,.95)');g.addColorStop(1,'rgba(190,70,40,0)');x.save();x.translate(W*.68,H*.62);x.scale(1.7,1);x.translate(-W*.68,-H*.62);x.fillStyle=g;x.fillRect(0,0,W,H);x.restore()}
   return new THREE.CanvasTexture(c)}
 
-function atmo(r,col){return new THREE.Mesh(new THREE.SphereGeometry(r*1.13,48,48),new THREE.ShaderMaterial({
-  uniforms:{c:{value:new THREE.Vector3(...col)}},transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
-  vertexShader:`varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform vec3 c;varying vec3 n;void main(){float i=pow(max(-n.z,0.),2.)*1.6;gl_FragColor=vec4(c*i,i);}`}))}
+const atmos=[];
+function atmo(r,col){const m=new THREE.Mesh(new THREE.SphereGeometry(r*1.16,48,48),new THREE.ShaderMaterial({
+  uniforms:{c:{value:new THREE.Vector3(...col)},uCenter:{value:new THREE.Vector3()}},transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,
+  vertexShader:`varying vec3 n;varying vec3 vW;void main(){n=normalize(normalMatrix*normal);vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+  // rim glow strongest on the sunlit limb, thin on the night side (sun sits at origin)
+  fragmentShader:`uniform vec3 c;uniform vec3 uCenter;varying vec3 n;varying vec3 vW;
+   void main(){float rim=pow(max(-n.z,0.),2.2);
+    vec3 dir=normalize(vW-uCenter);float sunSide=.18+.82*smoothstep(-.55,.75,dot(dir,normalize(-uCenter)));
+    float i=rim*2.1*sunSide;gl_FragColor=vec4(c*i,i);}`}));atmos.push(m);return m}
 
 // ---------- Stars ----------
 let starMaterial=null;
@@ -463,13 +468,23 @@ function earthMat(E){return new THREE.ShaderMaterial({uniforms:{day:{value:E.day
     vec3 dc=texture2D(day,vUv).rgb,nc=texture2D(night,vUv).rgb;
     float dayM=smoothstep(-.12,.25,d);
     vec3 col=dc*(.015+1.05*max(d,0.))*dayM;                       // hard terminator, sun-only light
-    col+=dc*vec3(.9,.45,.2)*pow(max(1.-abs(d),0.),6.)*.35;        // sunset band on terminator
-    col+=pow(max(nc-.18,0.),vec3(1.6))*vec3(1.2,.85,.5)*2.2*(1.-dayM);                     // city lights, night side only
+    col+=dc*vec3(.95,.42,.18)*pow(max(1.-abs(d),0.),5.)*.55;        // sunset band on terminator
+    col+=pow(max(nc-.14,0.),vec3(1.5))*vec3(1.35,.82,.42)*3.1*(1.-dayM);                     // city lights, night side only
     vec3 R=reflect(-L,N);
-    col+=vec3(1.,.96,.88)*pow(max(dot(R,V),0.),90.)*texture2D(spec,vUv).r*.7*dayM; // ocean sun-glint
-    col+=vec3(.25,.5,1.)*pow(1.-max(dot(N,V),0.),3.)*(.12+.5*dayM);                 // atmosphere fresnel
+    float sp=texture2D(spec,vUv).r;col+=vec3(1.,.97,.9)*(pow(max(dot(R,V),0.),160.)*1.25+pow(max(dot(R,V),0.),24.)*.14)*sp*dayM; // ocean sun-glint
+    col+=vec3(.22,.48,1.)*pow(1.-max(dot(N,V),0.),2.6)*(.1+.85*dayM);                 // atmosphere fresnel
     gl_FragColor=vec4(col,1.);}`})}
-T('milkyway.jpg',t=>{const mw=new THREE.Mesh(new THREE.SphereGeometry(4600,48,48),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,depthWrite:false,color:0x4a4a52}));mw.rotation.set(.5,0,.9);scene.add(mw)});
+T('milkyway.jpg',t=>{const mw=new THREE.Mesh(new THREE.SphereGeometry(4600,48,48),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,depthWrite:false,color:0x60606c}));mw.rotation.set(.5,0,.9);scene.add(mw)});
+
+{ // soft nebula wisps, procedural fbm sprite texture, very low opacity
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),img=x.createImageData(256,256);
+ for(let j=0;j<256;j++)for(let i=0;i<256;i++){const dx=(i-128)/128,dy=(j-128)/128,r=Math.hypot(dx,dy);
+  const n=fbm(i*.018,j*.018,7.3,5);let a=Math.max(0,n-.42)*1.9*Math.max(0,1-r);a*=a;
+  const k=(j*256+i)*4;img.data[k]=152;img.data[k+1]=146;img.data[k+2]=140;img.data[k+3]=Math.min(255,a*255)}
+ x.putImageData(img,0,0);const tex=new THREE.CanvasTexture(c);
+ [[-2600,-900,-3400,5200,.07],[3000,-1400,-2600,4600,.055],[-800,1900,-3800,4200,.04],[2400,1200,3200,4800,.035]].forEach(([px,py,pz,sc,op])=>{
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));
+  sp.position.set(px,py,pz);sp.scale.set(sc,sc*.62,1);scene.add(sp)})}
 
 PLANETS.forEach((P,idx)=>{
   const group=new THREE.Group(),tilt=new THREE.Group();group.add(tilt);tilt.rotation.z=P.tilt*Math.PI/180;
@@ -480,7 +495,7 @@ PLANETS.forEach((P,idx)=>{
     T('earth-clouds.jpg',t=>{t.encoding=THREE.LinearEncoding;
       const shadow=new THREE.Mesh(new THREE.SphereGeometry(P.r*1.004,64,64),new THREE.MeshBasicMaterial({color:0x000000,alphaMap:t,transparent:true,opacity:.34,depthWrite:false}));
       shadow.rotation.y=-.035;tilt.add(shadow);earthCloudShadow=shadow;
-      earthClouds=new THREE.Mesh(new THREE.SphereGeometry(P.r*1.014,64,64),new THREE.MeshLambertMaterial({color:0xffffff,alphaMap:t,transparent:true,opacity:.78,depthWrite:false}));
+      earthClouds=new THREE.Mesh(new THREE.SphereGeometry(P.r*1.014,64,64),new THREE.MeshLambertMaterial({color:0xffffff,alphaMap:t,transparent:true,opacity:.88,depthWrite:false}));
       tilt.add(earthClouds)},false)}
   if(P.atm)group.add(atmo(P.r,P.atm));
   if(P.rings){const[a,b,op]=P.rings,ri=P.r*a,ro=P.r*b,g=new THREE.RingGeometry(ri,ro,160,1),pos=g.attributes.position,uv=g.attributes.uv;
@@ -844,6 +859,7 @@ function animate(){
     for(const m of b.moons){m.ang+=dt*m.omega*s;m.m.position.set(Math.cos(m.ang)*m.d,0,Math.sin(m.ang)*m.d);m.m.rotation.y+=dt*.3*s}}
   if(sb.on&&s>0)runSB(dt*s);
   for(const b of bodies){if(!b.d)continue;if(!b.v){b.v=new THREE.Vector3();b.prev=b.group.position.clone()}if(dt>0)b.v.copy(b.group.position).sub(b.prev).divideScalar(dt);b.prev.copy(b.group.position)}
+  for(const a of atmos)a.getWorldPosition(a.material.uniforms.uCenter.value);
   belt.rotation.y+=dt*.01*s;belt.visible=$('ast').checked;
   scene.children.forEach(o=>{if(o.userData.orbit)o.visible=$('orb').checked&&!sb.on&&!movie.on});
   if(movie.on)movieStep(dt);else if(fly.on)flyStep(dt);else{
@@ -867,19 +883,6 @@ window.__solar={renderer,scene,camera,bodies,focus,overview,lineupView,startMovi
  const hb=bodies.find(b=>b.name.toLowerCase()===h);
  if(h==='stats')setTimeout(()=>{document.title='STATS '+JSON.stringify(window.__solar.stats())},4000);
  else if(h==='controls')uiDrawer.classList.add('open');else if(h==='movie')setTimeout(startMovie,600);else if(h==='lineup')lineupView();else if(hb)setTimeout(()=>focus(hb,true),600)}
-</script>
-<script>
-/* graceful fallback if the three.js CDN cannot load (offline / blocked) */
-setTimeout(function(){
-  var load=document.getElementById('load');
-  if(load && getComputedStyle(load).display!=='none' && (typeof THREE==='undefined' || !document.querySelector('canvas'))){
-    load.innerHTML='<div style="text-align:center;padding:24px;max-width:320px">'
-      +'<div style="font-size:40px">🪐</div>'
-      +'<p style="margin:12px 0">Solar System load nahi ho paya — internet/CDN issue lagta hai.</p>'
-      +'<button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:999px;background:#3b82f6;color:#fff;font-weight:700;font-size:15px">Retry</button>'
-      +'<p style="margin-top:14px"><a href="../" style="color:#93c5fd">← Back to portfolio</a></p></div>';
-  }
-},12000);
 </script>
 </body>
 </html>
