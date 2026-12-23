@@ -884,5 +884,18 @@ window.__solar={renderer,scene,camera,bodies,focus,overview,lineupView,startMovi
  if(h==='stats')setTimeout(()=>{document.title='STATS '+JSON.stringify(window.__solar.stats())},4000);
  else if(h==='controls')uiDrawer.classList.add('open');else if(h==='movie')setTimeout(startMovie,600);else if(h==='lineup')lineupView();else if(hb)setTimeout(()=>focus(hb,true),600)}
 </script>
+<script>
+/* graceful fallback if the three.js CDN cannot load (offline / blocked) */
+setTimeout(function(){
+  var load=document.getElementById('load');
+  if(load && getComputedStyle(load).display!=='none' && (typeof THREE==='undefined' || !document.querySelector('canvas'))){
+    load.innerHTML='<div style="text-align:center;padding:24px;max-width:320px">'
+      +'<div style="font-size:40px">🪐</div>'
+      +'<p style="margin:12px 0">Solar System load nahi ho paya — internet/CDN issue lagta hai.</p>'
+      +'<button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:999px;background:#3b82f6;color:#fff;font-weight:700;font-size:15px">Retry</button>'
+      +'<p style="margin-top:14px"><a href="../" style="color:#93c5fd">← Back to portfolio</a></p></div>';
+  }
+},12000);
+</script>
 </body>
 </html>
